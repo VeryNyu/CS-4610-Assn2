@@ -1,18 +1,11 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import Header from "@/app/_components/header";
 
-export default async function Page() {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    console.error(error);
-    return <div>Supabase error</div>;
-  }
-
+export default function page() {
   return (
-    <div>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
-    </div>
+    <html lang="en">
+      <body>
+        <main>Welcome to the Home Page!</main>
+      </body>
+    </html>
   );
 }

@@ -1,302 +1,326 @@
-# Next.js + Supabase Starter (App Router, TypeScript)
+# Full Stack Next.js + Supabase Starter
 
-A production-ready starter template combining Next.js (App Router) with Supabase (Auth, Postgres, Storage). This project is designed to provide a secure, schema-first foundation with migrations, Row Level Security (RLS), and reproducible local development using Docker.
+## Project Description & Purpose
+
+This project is a reusable starter template for building full-stack applications using:
+
+- Next.js (App Router + TypeScript)
+- Supabase (Auth, Database, Storage)
+- Row Level Security (RLS)
+- Database migrations
+- Automated environment setup
+
+It demonstrates a complete authentication system with:
+
+- User signup / login / logout
+- Automatic profile creation
+- Profile editing
+- Avatar upload via Supabase Storage
+- Secure row-level database access
+
+The goal is to provide a production-ready foundation for future projects.
 
 ---
 
-# Project Purpose
+## Prerequisites
 
-This starter app establishes:
+Before running the project, install:
 
-- Secure authentication with Supabase Auth
-- A protected `profiles` table linked to `auth.users`
-- Row Level Security (RLS) policies
-- Automatic profile creation via database trigger
-- Migration-based schema versioning
-- Local-first development workflow
+### Required Software
 
-It is intended to be reused as a base for future full-stack projects.
-
----
-
-# Prerequisites
-
-Before running this project, ensure you have:
-
-- Node.js (v18+ recommended)
-- npm or pnpm
+- Node.js >= 18
+- npm
 - Docker Desktop (required for local Supabase)
-- Supabase CLI (`npm install -g supabase` optional but recommended)
+- Git
 
-Verify installations:
+### Verify Install
 
-```
+```bash
 node -v
-docker -v
-npx supabase --version
-```
+docker --version
 
----
+Docker must be running before starting Supabase.
 
-# Quick Start (Automated Setup)
+Quick Start
 
-1. Clone the repository
-2. Install dependencies
+Run the automated setup script:
 
-```
-npm install
-```
+chmod +x setup.sh
+./setup.sh
 
-3. Start Supabase locally
+The script will:
 
-```
-npx supabase start
-```
+Install dependencies
 
-4. Reset database (build from migrations)
+Start local Supabase
 
-```
-npx supabase db reset
-```
+Extract credentials
 
-5. Create `.env.local` using values from:
+Generate .env.local
 
-```
-npx supabase status
-```
+Run database migrations
 
-6. Start development server
+After setup completes:
 
-```
 npm run dev
-```
 
----
+Visit:
 
-# Manual Setup (Step-by-Step)
+http://localhost:3000
+Manual Setup (Step-By-Step)
 
-## 1. Initialize Supabase (if starting fresh)
+If you prefer manual setup:
 
-```
-npx supabase init
-```
-
-## 2. Start Local Services
-
-```
+1. Install Dependencies
+npm install
+2. Initialize Supabase
 npx supabase start
-```
+3. Create Environment File
 
-## 3. Apply Migrations
+Copy credentials from:
 
-```
+npx supabase status
+
+Create .env.local:
+
+NEXT_PUBLIC_SUPABASE_URL=YOUR_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+
+4. Run Migrations
 npx supabase db reset
-```
+5. Start Development Server
+npm run dev
+Project Structure
+app/
+ ├── page.tsx           # Home page
+ ├── layout.tsx        # Global layout + auth header
+ ├── login/             # Login page
+ ├── signup/             # Signup page
+ └── profile/            # Protected profile page
+      └── profile-form.tsx     # Profile + avatar upload form
 
-## 4. Generate New Migration After Schema Changes
+components/
+ ├── Header.tsx          # Auth-aware navigation
+ ├── buttons.tsx
 
-```
-npx supabase db diff --file <migration_name>
-npx supabase migration up
-```
+lib/
+ └── supabase/
+      ├── client.ts       # Browser client
+      ├── client.ts       # Server client
+      └── proxy.ts        # Auth token handling
 
----
-
-# Project Structure
-
-```
-app/                     # Next.js App Router pages
-lib/supabase/            # Supabase client utilities (server + browser)
-middleware.ts            # Session refresh + route protection
 supabase/
-  config.toml            # Local Supabase configuration
-  migrations/            # Versioned database migrations
-  schemas/               # Declarative SQL schema definitions
-```
+ ├── schemas/
+ │    └── profiles.sql     # Declarative schema
+ └── migrations/            # Generated migrations
+How To Use This Starter For New Projects
 
----
+To reuse:
 
-# Environment Variables
+Clone repository
 
-Create `.env.local`:
+Rename project
 
-```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
+Update database schema inside:
 
-Production environments will also require:
-
-```
-SUPABASE_SERVICE_ROLE_KEY= (if using server-side admin actions)
-```
-
-Never commit `.env.local`.
-
----
-
-# Database Schema Overview
-
-## `profiles` Table
-
-- `id` (UUID, primary key, references `auth.users(id)`)
-- `email`
-- `updated_at`
-
-### Security
-
-- Row Level Security (RLS) enabled
-- Users can read/update only their own profile
-- No unrestricted access
-
-### Auto Profile Trigger
-
-A PostgreSQL trigger automatically inserts a row into `profiles` when a new user is created in `auth.users`.
-
-This ensures database integrity without frontend logic.
-
----
-
-# Authentication Flow
-
-1. User signs up via Supabase Auth
-2. Row created in `auth.users`
-3. Database trigger inserts matching row in `profiles`
-4. Middleware refreshes session tokens
-5. Protected routes validate authenticated sessions
-
-Security is enforced at the database level via RLS.
-
----
-
-# Using This Starter for New Projects
-
-1. Clone repository
-2. Rename project
-3. Update environment variables
-4. Modify `profiles` schema as needed
-5. Generate migrations for any schema changes
-6. Build application features on top of secured base
-
-Core principle: modify schema first, then generate migrations.
-
----
-
-# Deployment Documentation
-
-## 1. Create Production Supabase Project
-
-- Create a new project on Supabase dashboard
-- Retrieve:
-  - Project URL
-  - Anon public key
-  - Service role key (if needed)
-
-## 2. Push Migrations to Production
-
-Login:
-
-```
-npx supabase login
-```
-
-Link project:
-
-```
-npx supabase link --project-ref <project_id>
-```
-
-Push migrations:
-
-```
-npx supabase db push
-```
-
-## 3. Deploy Frontend (Example: Vercel)
-
-- Import GitHub repository into Vercel
-- Add environment variables:
-  - NEXT_PUBLIC_SUPABASE_URL
-  - NEXT_PUBLIC_SUPABASE_ANON_KEY
-  - SUPABASE_SERVICE_ROLE_KEY (if required)
-
-Redeploy after saving variables.
-
-## 4. Link Production Database
-
-Ensure the production project has:
-
-- Same migrations applied
-- RLS enabled
-- Trigger present
-
-Never manually edit production schema outside migrations.
-
-## Platform Considerations
-
-- Environment variables must be set in hosting dashboard
-- Do not expose service role key to browser
-- Ensure Node.js runtime compatibility
-- Enable secure HTTPS-only cookies in production
-
----
-
-# GitHub Actions (Migration Workflow)
-
-Recommended workflow:
-
-1. On pull request:
-   - Run lint + type check
-2. On merge to main:
-   - Install Supabase CLI
-   - Authenticate using stored `SUPABASE_ACCESS_TOKEN`
-   - Run `supabase db push`
-
-Secrets required in GitHub repository settings:
-
-- SUPABASE_ACCESS_TOKEN
-- SUPABASE_PROJECT_REF
-
-This ensures schema changes are automatically deployed.
-
----
-
-# Troubleshooting
-
-## "UNRESTRICTED" Label in Table Editor
-
-Ensure RLS is enabled and policies are created.
-
-## 502 Error During `db reset`
-
-- Restart Docker
-- Run `npx supabase stop`
-- Run `npx supabase start`
-
-## "Access token not provided"
+supabase/schemas/
 
 Run:
 
-```
-npx supabase login
-```
+./setup.sh
 
-## Trigger Not Working
+Build new features on top
 
-- Confirm function exists
-- Confirm trigger exists
-- Ensure migration was applied
+This starter already includes:
 
----
+Authentication
 
-# Current Status
+Profile management
 
-✔ Local Supabase configured
-✔ Profiles table created
-✔ RLS enabled
-✔ Auto profile trigger implemented
-✔ Migration-based schema
-✔ Clean repository structure
+Secure DB policies
 
-The backend foundation is complete and production-deployable.
+Storage integration
 
+Migration workflow
+
+Environment Variables
+
+Required variables:
+
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+These are generated automatically by setup.sh.
+
+Where They Come From
+
+From:
+
+npx supabase status
+
+Stored inside .env.local.
+
+Do NOT commit .env.local to Git.
+
+Database Schema Overview
+public.profiles
+
+Stores user profile data.
+
+Columns:
+
+id → UUID, references auth.users(id)
+
+email → Unique email
+
+avatar_url → Image stored in Supabase Storage
+
+created_at → Auto set on creation
+
+updated_at → Auto updated on modification
+
+Database Features
+
+Row Level Security enabled
+
+Policies:
+
+Users can read their own profile
+
+Users can update their own profile
+
+Trigger:
+
+Auto creates profile on user signup
+
+Auto updates updated_at
+
+Authentication Flow
+Signup
+
+User registers via /signup
+
+Supabase creates entry in auth.users
+
+Trigger automatically inserts into public.profiles
+
+User is authenticated
+
+Login
+
+User logs in
+
+Supabase validates credentials
+
+Session cookie is created
+
+Header updates automatically
+
+Protected Routes
+
+Routes like:
+
+/profile
+
+Check:
+
+If session exists
+
+Otherwise redirect to /login
+
+Deployment Instructions
+Production Supabase Project
+
+Create project at:
+https://supabase.com/dashboard
+
+Copy:
+
+Project URL
+
+Project anon key
+
+Update production environment variables:
+
+In:
+
+Vercel → Environment Variables
+
+Or hosting platform of choice
+
+Linking Production Database
+
+Link project:
+
+npx supabase link --project-ref YOUR_PROJECT_REF
+
+Push migrations:
+
+npx supabase db push
+GitHub Actions Migration Workflow
+
+To automate migrations:
+
+1. Create .github/workflows/migrate.yml
+
+Add a workflow that:
+
+Installs Supabase CLI
+
+Logs in using service role token
+
+Runs supabase db push
+
+2. Store Secrets In GitHub
+
+Add:
+
+SUPABASE_ACCESS_TOKEN
+
+SUPABASE_PROJECT_REF
+
+Under:
+
+Settings → Secrets → Actions
+Workflow Purpose
+
+Whenever you push to main:
+
+Migrations automatically apply to production
+
+Troubleshooting
+❌ Supabase Containers Show “Unhealthy”
+
+Fix:
+
+npx supabase stop
+docker system prune -f
+npx supabase start
+❌ .env.local Not Created
+
+Run:
+
+rm -f .env.local
+./setup.sh
+❌ Auth Session Missing Error
+
+Normal when:
+
+User is not logged in
+
+Server tries to fetch session
+
+Ignore if logged out.
+
+❌ Migration File Empty
+
+That means:
+
+Database already matches schema
+
+No detected changes
+
+Run:
+
+npx supabase db reset
+npx supabase db diff
