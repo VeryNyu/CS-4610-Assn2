@@ -28,7 +28,7 @@ export default function Signin() {
     if (error) {
       setError(error.message);
     } else {
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     }
   };
@@ -67,7 +67,7 @@ export default function Signin() {
           type="submit"
           className="w-full bg-white text-black p-2 rounded"
         >
-          Log In
+          Sign In
         </button>
       </form>
     </div>

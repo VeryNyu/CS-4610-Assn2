@@ -9,7 +9,7 @@ export default async function ProfilePage() {
   const { user } = await getUser();
 
     if (!user) {
-      redirect("/login");
+      redirect("/signin");
     }
 
   const { data: profile, error } = await (await supabase)

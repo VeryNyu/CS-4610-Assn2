@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "@/app/_components/buttons";
 import { getUser } from "@/app/utils/auth";
 
 export default async function Header() {
-  const supabase = createClient();
   const { user } = await getUser();
 
   return (
@@ -14,7 +12,7 @@ export default async function Header() {
       <div className="space-x-4">
         {!user ? (
           <>
-            <Link href="/signin">Login</Link>
+            <Link href="/signin">Sign In</Link>
             <Link href="/signup">Sign Up</Link>
           </>
         ) : (

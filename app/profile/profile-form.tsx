@@ -9,9 +9,11 @@ export default function ProfileForm({ profile }: any) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
-  const [email, setEmail] = useState(profile.email);
+  const [email, setEmail] = useState(profile?.email || "");
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(profile.avatar_url);
+  const [preview, setPreview] = useState<string | null>(
+    profile?.avatar_url || null
+  );
   const [message, setMessage] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

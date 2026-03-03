@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { isCustomErrorPage } from 'next/dist/build/utils'
 import { redirect } from 'next/navigation'
 
 export async function getUser() {
@@ -25,8 +24,6 @@ export async function getUser() {
 
 export async function signup(formData: FormData) {
   const supabase = await createClient()
-  // type-casting here for convenience
-  // in practice, you should validate your inputs
   const data = {
     email: formData.get('email') as string,
     password: formData.get('password') as string,
